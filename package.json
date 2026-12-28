@@ -1,0 +1,61 @@
+{
+  "name": "dotnet-template",
+  "version": "0.1.0",
+  "private": true,
+  "author": "Simon Hochholzer <simon@symmetronic.com>",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
+  "workspaces": [
+    "frontend",
+    "tests"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "audit:age": "node scripts/audit/check-nuget-package-age.ts",
+    "audit:check": "node scripts/audit/check-vulnerabilities.ts",
+    "audit:fix": "npm audit fix",
+    "build": "npm run build:backend && npm run build --workspace=frontend",
+    "build:backend": "cd backend && dotnet publish src/Host --configuration Release",
+    "check": "npm run format:check && npm run type:check && npm run lint:check && npm run license:check",
+    "dev": "bash scripts/dev.sh",
+    "dev:backend": "cd backend && dotnet watch --project src/Host",
+    "fix": "npm run lint:fix; npm run format:fix",
+    "format:check": "prettier --check . && npm run format:check:backend",
+    "format:check:backend": "cd backend && dotnet csharpier check .",
+    "format:fix": "prettier --write . && npm run format:fix:backend",
+    "format:fix:backend": "cd backend && dotnet csharpier format .",
+    "generate": "npm run generate:openapi && npm run generate:api --workspace=frontend",
+    "generate:check": "sh scripts/check-generated-code.sh",
+    "generate:openapi": "cd backend && dotnet build src/Host --no-incremental",
+    "license:check": "node scripts/audit/check-licenses.ts",
+    "lint:check": "npm run generate:api --workspace=frontend && knip --no-gitignore && eslint --max-warnings=0 . && npm run lint:check --workspaces",
+    "lint:fix": "npm run generate:api --workspace=frontend && knip --no-gitignore --fix; npm install && eslint --fix .; npm run lint:fix --workspaces",
+    "prepare": "git config core.hooksPath .githooks",
+    "test": "npm run test:backend && npm test --workspace=tests",
+    "test:backend": "cd backend && dotnet test",
+    "type:check": "npm run type:check:backend && tsc --noEmit && npm run type:check --workspaces",
+    "type:check:backend": "cd backend && dotnet build",
+    "verify": "npm run generate:check && npm run check && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "chrome-devtools-mcp": "1.17.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import-x": "4.20.4",
+    "jiti": "2.7.0",
+    "knip": "6.57.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-organize-imports": "4.3.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "zod": "4.6.7"
+  }
+}

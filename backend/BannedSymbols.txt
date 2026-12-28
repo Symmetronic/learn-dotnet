@@ -1,0 +1,35 @@
+P:System.DateTime.Now;Use an injected TimeProvider, so that tests control the time.
+P:System.DateTime.UtcNow;Use an injected TimeProvider, so that tests control the time.
+P:System.DateTime.Today;Use an injected TimeProvider, so that tests control the time.
+P:System.DateTimeOffset.Now;Use an injected TimeProvider, so that tests control the time.
+P:System.DateTimeOffset.UtcNow;Use an injected TimeProvider, so that tests control the time.
+M:System.Threading.Tasks.Task.Wait;Use await, so that no thread blocks.
+M:System.Threading.Tasks.Task.Wait(System.Int32);Use await with WaitAsync, so that no thread blocks.
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Use await with WaitAsync, so that no thread blocks.
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Use await with WaitAsync, so that no thread blocks.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Use await with WaitAsync, so that no thread blocks.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Use await with WaitAsync, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.TimeSpan);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.Collections.Generic.IEnumerable{System.Threading.Tasks.Task},System.Threading.CancellationToken);Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAll(System.ReadOnlySpan{System.Threading.Tasks.Task});Use await Task.WhenAll, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Use await Task.WhenAny, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32);Use await Task.WhenAny, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Use await Task.WhenAny, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Use await Task.WhenAny, so that no thread blocks.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.TimeSpan);Use await Task.WhenAny, so that no thread blocks.
+P:System.Threading.Tasks.Task`1.Result;Use await, so that no thread blocks.
+P:System.Threading.Tasks.ValueTask`1.Result;Use await, so that no thread blocks.
+M:System.Threading.Thread.Sleep(System.Int32);Use await Task.Delay, so that no thread blocks.
+M:System.Threading.Thread.Sleep(System.TimeSpan);Use await Task.Delay, so that no thread blocks.
+T:System.Console;Use an injected ILogger.
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSqlRaw``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.String,System.Object[]);Use FromSql, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.SqlQueryRaw``1(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use SqlQuery, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use ExecuteSql, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object});Use ExecuteSql, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use ExecuteSqlAsync, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Threading.CancellationToken);Use ExecuteSqlAsync, so that values become parameters.
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object},System.Threading.CancellationToken);Use ExecuteSqlAsync, so that values become parameters.

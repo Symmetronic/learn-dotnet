@@ -1,0 +1,77 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Compute cache scope
+        id: cache
+        run: echo "scope=dev-container-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Dev Container image
+        uses: docker/build-push-action@v7
+        with:
+          context: .devcontainer
+          load: true
+          tags: dev-container
+          cache-from: type=gha,scope=${{ steps.cache.outputs.scope }}
+          cache-to: type=gha,mode=max,scope=${{ steps.cache.outputs.scope }}
+
+      - name: Hand workspace to container user
+        run: |
+          sudo chown -R \
+            "$(docker run --rm dev-container sh -c 'echo "$(id -u):$(id -g)"')" \
+            "${{ github.workspace }}"
+
+      - name: Install audit dependencies
+        run: |
+          docker run --rm \
+            -e CI=true \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            dev-container \
+            npm ci --workspaces=false
+
+      - name: Check for known vulnerabilities
+        run: |
+          docker run --rm \
+            -e CI=true \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            dev-container \
+            npm run audit:check
+
+      - name: Check age of NuGet packages
+        if: success() || failure()
+        run: |
+          docker run --rm \
+            -e CI=true \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            dev-container \
+            npm run audit:age

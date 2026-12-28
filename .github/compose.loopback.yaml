@@ -1,0 +1,7 @@
+# Some GitHub runners reserve 127.0.0.2:443 for their own proxy, so CI must not bind to all addresses.
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"

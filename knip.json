@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/git-hooks/*.ts"],
+      "project": ["*.ts", "scripts/**/*.ts"]
+    },
+    "frontend": {
+      "project": ["**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}", "!dist/**"]
+    },
+    "tests": {
+      "project": ["**/*.ts"]
+    }
+  },
+  "ignoreIssues": {
+    "frontend/src/api/generated/**": ["exports", "types"]
+  }
+}

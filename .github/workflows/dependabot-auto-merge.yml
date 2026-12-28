@@ -1,0 +1,87 @@
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Compute cache scope
+        id: cache
+        run: echo "scope=dev-container-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Dev Container image
+        uses: docker/build-push-action@v7
+        with:
+          context: .devcontainer
+          load: true
+          tags: dev-container
+          cache-from: type=gha,scope=${{ steps.cache.outputs.scope }}
+
+      - name: Check out base revision
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          mkdir "$RUNNER_TEMP/base"
+          git archive FETCH_HEAD | tar --extract --directory "$RUNNER_TEMP/base"
+          cp -R "$GITHUB_WORKSPACE" "$RUNNER_TEMP/head"
+
+      - name: Hand revisions to container user
+        run: |
+          sudo chown -R \
+            "$(docker run --rm dev-container sh -c 'echo "$(id -u):$(id -g)"')" \
+            "$RUNNER_TEMP/base" "$RUNNER_TEMP/head"
+
+      - name: Install audit dependencies
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/head":/workspace -w /workspace dev-container \
+            npm ci --workspaces=false
+
+      - name: Check for new vulnerabilities
+        id: audit
+        run: |
+          audit() {
+            docker run --rm \
+              -e CI=true \
+              -v "$RUNNER_TEMP/head":/workspace \
+              -v "$1":/audited \
+              -w /workspace \
+              dev-container \
+              npm run --silent audit:check -- --list-only /audited
+          }
+          base=$(audit "$RUNNER_TEMP/base")
+          head=$(audit "$RUNNER_TEMP/head")
+          new=$(comm -13 <(sort -u <<< "$base") <(sort -u <<< "$head"))
+          [ -z "$new" ] || { echo "::error::New vulnerabilities:%0A${new//$'\n'/%0A}"; exit 1; }
+
+      - name: Check age of NuGet packages
+        id: age
+        run: |
+          docker run --rm -e CI=true -v "$RUNNER_TEMP/head":/workspace -w /workspace dev-container \
+            npm run audit:age
+
+      - name: Disable auto-merge after failed checks
+        if: failure() && (steps.audit.outcome == 'failure' || steps.age.outcome == 'failure')
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --disable-auto "$PR_URL" || true
+
+      - name: Enable auto-merge
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --auto --squash "$PR_URL"

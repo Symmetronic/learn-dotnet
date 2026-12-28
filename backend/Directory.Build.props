@@ -1,0 +1,45 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <WarningLevel>9999</WarningLevel>
+    <Features>strict</Features>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src/Adapters/'))">
+    <IsAdapter>true</IsAdapter>
+    <RootNamespace>Adapters</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src/')) And '$(MSBuildProjectName)' != 'Host' And '$(IsAdapter)' != 'true'">
+    <IsModule>true</IsModule>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="IsAdapter" />
+    <CompilerVisibleProperty Include="IsModule" />
+  </ItemGroup>
+  <ItemGroup>
+    <GlobalPackageReference Include="Meziantou.Analyzer" Version="[3.0.359]" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Analyzers'">
+    <ProjectReference
+      Include="$(MSBuildThisFileDirectory)tools/Analyzers/Analyzers.csproj"
+      OutputItemType="Analyzer"
+      PrivateAssets="all"
+      ReferenceOutputAssembly="false"
+    />
+  </ItemGroup>
+</Project>

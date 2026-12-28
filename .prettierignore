@@ -1,0 +1,10 @@
+/backend/openapi/
+/frontend/dist/
+/frontend/src/api/generated/
+/tests/playwright-report/
+/tests/test-results/
+bin/
+obj/
+packages.lock.json
+package-lock.json
+AnalyzerReleases.*.md

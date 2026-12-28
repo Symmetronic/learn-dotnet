@@ -1,0 +1,116 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  continuous-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Compute cache scope
+        id: cache
+        run: echo "scope=dev-container-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Dev Container image
+        uses: docker/build-push-action@v7
+        with:
+          context: .devcontainer
+          load: true
+          tags: dev-container
+          cache-from: type=gha,scope=${{ steps.cache.outputs.scope }}
+          cache-to: type=gha,mode=max,scope=${{ steps.cache.outputs.scope }}
+
+      - name: Hand workspace to container user
+        run: |
+          sudo chown -R \
+            "$(docker run --rm dev-container sh -c 'echo "$(id -u):$(id -g)"')" \
+            "${{ github.workspace }}"
+
+      - name: Run verification
+        run: |
+          docker compose --file .devcontainer/compose.yaml run --rm -e CI=true app \
+            sh -c '
+              set -e
+              sh .devcontainer/scripts/post-create.sh
+              npm run verify
+            '
+
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Compute cache scope
+        id: cache
+        run: echo "scope=dev-container-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Dev Container image
+        uses: docker/build-push-action@v7
+        with:
+          context: .devcontainer
+          load: true
+          tags: dev-container
+          cache-from: type=gha,scope=${{ steps.cache.outputs.scope }}
+
+      - name: Build production images for all architectures
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 backend
+          docker buildx build --platform linux/amd64,linux/arm64 --file frontend/Dockerfile .
+
+      - name: Generate database password
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Start production environment
+        run: |
+          docker compose \
+            --file compose.production.yaml \
+            --file .github/compose.loopback.yaml \
+            up --build --detach --wait
+
+      - name: Hand workspace to container user
+        run: |
+          sudo chown -R \
+            "$(docker run --rm dev-container sh -c 'echo "$(id -u):$(id -g)"')" \
+            "${{ github.workspace }}"
+
+      - name: Run end-to-end tests against production environment
+        run: |
+          docker run --rm \
+            --network host \
+            -e CI=true \
+            -e E2E_BASE_URL=https://localhost \
+            -v ${{ github.workspace }}:/workspace \
+            -w /workspace \
+            dev-container \
+            sh -c 'npm ci --workspace=tests && npm run test:e2e --workspace=tests'
+
+      - name: Show production logs
+        if: failure()
+        run: docker compose --file compose.production.yaml logs

@@ -1,0 +1,12 @@
+*
+!.npmrc
+!backend/openapi
+!frontend
+!package-lock.json
+!package.json
+!tests/package.json
+!tsconfig.base.json
+**/.env
+**/node_modules
+frontend/dist
+frontend/src/api/generated

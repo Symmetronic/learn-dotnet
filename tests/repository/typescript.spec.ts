@@ -1,0 +1,178 @@
+import { createFixtureProject } from "#/utils/fixture-project.ts";
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+
+interface Violation {
+  readonly description: string;
+  readonly error: string;
+  readonly source: string;
+}
+
+const VIOLATIONS: readonly Violation[] = [
+  {
+    description:
+      "type imports without the type modifier, so that Node.js does not import types at runtime",
+    error: "TS1484",
+    source: `import { Shape } from "./shape.ts";
+      export const shapes: Shape[] = [];`,
+  },
+  {
+    description: "implicit any",
+    error: "TS7006",
+    source: `export function double(value) { return value; }`,
+  },
+  {
+    description: "unchecked null",
+    error: "TS18047",
+    source: `export function size(text: string | null): number { return text.length; }`,
+  },
+  {
+    description: "unchecked indexed access",
+    error: "TS2322",
+    source: `export function first(items: readonly string[]): string { return items[0]; }`,
+  },
+  {
+    description: "undefined for optional properties",
+    error: "TS2375",
+    source: `interface Options { readonly name?: string }
+      export const options: Options = { name: undefined };`,
+  },
+  {
+    description: "missing returns",
+    error: "TS7030",
+    source: `export function sign(value: number): string | undefined {
+        if (value) { return "non-zero"; }
+      }`,
+  },
+  {
+    description: "unused locals",
+    error: "TS6133",
+    source: `const unused = "";
+      export {};`,
+  },
+  {
+    description: "property access on index signatures",
+    error: "TS4111",
+    source: `export function port(env: Readonly<Record<string, string>>): string | undefined {
+        return env.PORT;
+      }`,
+  },
+  {
+    description: "overrides without the override modifier",
+    error: "TS4114",
+    source: `class Base { greet(): string { return ""; } }
+      export class Child extends Base { greet(): string { return "child"; } }`,
+  },
+  {
+    description: "unchecked caught errors",
+    error: "TS18046",
+    source: `export function message(action: () => void): string {
+        try { action(); return ""; } catch (error) { return error.message; }
+      }`,
+  },
+];
+
+const ERASABLE_SYNTAX = `
+  import { type Shape } from "./shape.ts";
+  export const DIRECTION = { Up: "Up", Down: "Down" } as const;
+  export type Direction = keyof typeof DIRECTION;
+  export class Figure {
+    readonly shape: Shape;
+    constructor(shape: Shape) { this.shape = shape; }
+  }
+`;
+
+const ENUM_SYNTAX = `export enum Direction { Up = "up", Down = "down" }`;
+
+const TYPE_CHECKS = [
+  {
+    packageDirectory: ".",
+    sourceDirectory: "scripts",
+    configurationFiles: ["tsconfig.json"],
+    args: ["--noEmit", "--pretty", "false"],
+  },
+  {
+    packageDirectory: "frontend",
+    sourceDirectory: "src",
+    configurationFiles: [
+      "tsconfig.app.json",
+      "tsconfig.base.json",
+      "tsconfig.json",
+      "tsconfig.node.json",
+    ],
+    args: ["--build", "--pretty", "false"],
+  },
+  {
+    packageDirectory: "tests",
+    sourceDirectory: "src",
+    configurationFiles: ["tsconfig.json"],
+    args: ["--pretty", "false"],
+  },
+] as const;
+
+function violationFile(sourceDirectory: string, index: number): string {
+  return `${sourceDirectory}/violation-${String(index)}.ts`;
+}
+
+function typeCheckFixture({
+  packageDirectory,
+  sourceDirectory,
+  configurationFiles,
+  args,
+}: (typeof TYPE_CHECKS)[number]): string {
+  using project = createFixtureProject({
+    filesCopiedFromRepository: [
+      "package.json",
+      "tsconfig.base.json",
+      join(packageDirectory, "package.json"),
+      ...configurationFiles.map((file) => join(packageDirectory, file)),
+    ],
+    linkNodeModules: true,
+    workingDirectory: packageDirectory,
+    filesToWrite: {
+      "fixture.config.ts": "export {};",
+      [`${sourceDirectory}/shape.ts`]:
+        "export interface Shape { readonly area: number }",
+      [`${sourceDirectory}/erasable.ts`]: ERASABLE_SYNTAX,
+      [`${sourceDirectory}/enum.ts`]: ENUM_SYNTAX,
+      ...Object.fromEntries(
+        VIOLATIONS.map(({ source }, index) => [
+          violationFile(sourceDirectory, index),
+          source,
+        ]),
+      ),
+    },
+  });
+
+  return project.run("tsc", args).stdout;
+}
+
+for (const typeCheck of TYPE_CHECKS) {
+  const { packageDirectory, sourceDirectory } = typeCheck;
+
+  describe(`TypeScript configuration of ${packageDirectory}`, () => {
+    const output = typeCheckFixture(typeCheck);
+
+    it("accepts syntax that Node.js can strip", () => {
+      assert.ok(!output.includes(`${sourceDirectory}/erasable.ts`), output);
+    });
+
+    it("accepts enums", () => {
+      assert.ok(!output.includes(`${sourceDirectory}/enum.ts`), output);
+    });
+
+    for (const [index, { description, error }] of VIOLATIONS.entries()) {
+      it(`rejects ${description}`, () => {
+        assert.match(
+          output,
+          new RegExp(
+            `^${violationFile(sourceDirectory, index)}\\(\\d+,\\d+\\): error ${error}:`,
+            "mu",
+          ),
+          output,
+        );
+      });
+    }
+  });
+}

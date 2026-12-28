@@ -1,0 +1,30 @@
+import { claudeSettings } from "#/utils/claude-settings.ts";
+import { REPOSITORY_DIRECTORY } from "#/utils/repository-directory.ts";
+import { spawnSync } from "node:child_process";
+
+const EXIT_CODE_THAT_BLOCKS_TOOL_USE = 2;
+
+function matches(matcher: string, toolName: string): boolean {
+  return new RegExp(`^(?:${matcher})$`, "u").test(toolName);
+}
+
+export function preToolUseHooksBlock(
+  toolName: string,
+  toolInput: Readonly<Record<string, unknown>>,
+): boolean {
+  const commands = claudeSettings.hooks.PreToolUse.filter(({ matcher }) =>
+    matches(matcher, toolName),
+  ).flatMap(({ hooks }) => hooks.map(({ command }) => command));
+
+  return commands.some(
+    (command) =>
+      spawnSync("sh", ["-c", command], {
+        input: JSON.stringify({
+          hook_event_name: "PreToolUse",
+          tool_name: toolName,
+          tool_input: toolInput,
+        }),
+        env: { ...process.env, CLAUDE_PROJECT_DIR: REPOSITORY_DIRECTORY },
+      }).status === EXIT_CODE_THAT_BLOCKS_TOOL_USE,
+  );
+}
