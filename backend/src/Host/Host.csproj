@@ -12,5 +12,8 @@
   <ItemGroup>
     <ProjectReference Include="../Adapters/Database/Database.csproj" />
     <ProjectReference Include="../Health/Health.csproj" />
+    <ProjectReference Include="../Households/Households.csproj" />
+    <ProjectReference Include="../Pantry/Pantry.csproj" />
+    <ProjectReference Include="../Shopping/Shopping.csproj" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,10 @@ using System.Text.Json.Serialization;
 using Adapters;
 using Health;
 using Host;
+using Households;
 using Microsoft.OpenApi;
+using Pantry;
+using Shopping;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +21,9 @@ builder.Services.AddOpenApi(options =>
 });
 builder.Services.AddDatabase();
 builder.Services.AddHealth();
+builder.Services.AddHouseholds();
+builder.Services.AddPantry();
+builder.Services.AddShopping();
 
 var app = builder.Build();
 
@@ -31,5 +37,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealth();
+app.MapHouseholds();
+app.MapPantry();
+app.MapShopping();
 
 await app.RunAsync();

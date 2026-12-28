@@ -3,6 +3,9 @@
     <Project Path="src/Adapters/Database/Database.csproj" />
     <Project Path="src/Health/Health.csproj" />
     <Project Path="src/Host/Host.csproj" />
+    <Project Path="src/Households/Households.csproj" />
+    <Project Path="src/Pantry/Pantry.csproj" />
+    <Project Path="src/Shopping/Shopping.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Analyzers.Tests/Analyzers.Tests.csproj" />
