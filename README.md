@@ -2,18 +2,25 @@
 
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
 
-Households use this application to keep track of the food they have at home, including quantities and expiry dates. They share one shopping list, and checking off an item puts it back into the pantry.
+This application manages the pantry and the shopping of households. Their members track products with quantity and expiry date, share a shopping list and restock the pantry by checking off what they bought.
 
-[CODING_STANDARDS.md](CODING_STANDARDS.md) covers the principles and rules for every change.
+[CODING_STANDARDS.md](CODING_STANDARDS.md) covers the principles and rules for every change. [docs/glossary.md](docs/glossary.md) defines the terms of the domain.
+
+| Module       | Responsibility                                                 |
+| ------------ | -------------------------------------------------------------- |
+| `Households` | Households, members, invitations                               |
+| `Pantry`     | Products and their batches, each with quantity and expiry date |
+| `Shopping`   | Shopping list                                                  |
 
 | Directory   | Content                                                                               |
 | ----------- | ------------------------------------------------------------------------------------- |
 | `backend/`  | ASP.NET Core Minimal API, PostgreSQL, own analyzers in `tools/`                       |
+| `docs/`     | Glossary                                                                              |
 | `frontend/` | React, Vite, Tailwind CSS, daisyUI, API client generated from the OpenAPI description |
 | `scripts/`  | Git hooks, audits, development server, backup and restore                             |
 | `tests/`    | End-to-end tests, tests of the repository's protections                               |
 
-`backend/`, `frontend/` and `tests/` do not depend on each other. Only the OpenAPI description in `backend/openapi/` connects backend and frontend. The only feature is a health check that runs through all layers. It shows how the parts connect.
+`backend/`, `frontend/` and `tests/` do not depend on each other. Only the OpenAPI description in `backend/openapi/` connects backend and frontend. The three modules are still empty. The only feature is a health check that runs through all layers.
 
 **npm:** `frontend/` and `tests/` are workspaces with a shared lock file, `.npmrc` and `node_modules/` in the root. The root also contains the tools and the basic ESLint and TypeScript configuration for all TypeScript code, including `scripts/`. Install a package for one workspace with `npm install <package> --workspace=frontend`.
 
@@ -97,6 +104,43 @@ sh scripts/restore.sh backup.dump
 Restoring replaces the current data and stops the backend meanwhile. Store backups on another machine and practice restoring them. They contain only the database, not `.env` or the volumes `caddy-data` (certificates and local CA) and `data-protection-keys` (keys that protect e.g. login cookies).
 
 **Migrations:** the project contains no EF Core packages, because nothing uses them yet. Once the project has a database schema, add them to `backend/Directory.Packages.props` and `dotnet-ef` to `backend/.config/dotnet-tools.json`. Then add a service to `compose.production.yaml` that applies the migrations once and exits. It waits for `postgres`, and `backend` waits for it with `condition: service_completed_successfully`. The application itself never changes the schema.
+
+### Raspberry Pi
+
+The application is meant to run on a Raspberry Pi in the home network. The steps above apply; this section covers what is different.
+
+**Requirements:** a Raspberry Pi 4 or 5 with a 64-bit operating system (`uname -m` prints `aarch64`) and Docker with the Compose plugin.
+
+**Address:** reserve a fixed IP address for the Pi in the router. Give it a name in the router's DNS as well, e.g. `pantry.home.arpa`, or use the name that Raspberry Pi OS announces itself, e.g. `raspberrypi.local`. Set `SITE_ADDRESS` to this name and `TLS_ISSUER=internal`. A bare IP address does not work: browsers do not send it when they connect, so Caddy cannot choose a certificate.
+
+**Images:** step 4 of the installation also works on the Pi, but building there is slow. Alternatively, build the ARM64 images on a faster computer with Docker, outside the Dev Container, and copy them to the Pi:
+
+```sh
+docker buildx build --platform linux/arm64 --load --tag pantry-app-backend backend
+docker buildx build --platform linux/arm64 --load --tag pantry-app-frontend --file frontend/Dockerfile .
+docker save pantry-app-backend pantry-app-frontend | gzip | ssh <user>@<pi> 'gunzip | docker load'
+```
+
+Then start them on the Pi without building. The repository must be checked out there at the same commit:
+
+```sh
+docker compose --file compose.production.yaml up --no-build --detach --wait
+```
+
+**Certificate on phones:** export `root.crt` as described under **Certificates**, send it to the phone and install it. Never share the private key next to it.
+
+- **iPhone:** open the file and install the profile under **Settings → General → VPN & Device Management**. Then turn on full trust under **Settings → General → About → Certificate Trust Settings**.
+- **Android:** search the settings for **CA certificate** and install the file there. The menu differs between manufacturers. Chrome trusts the certificate afterwards; other browsers may keep their own list.
+
+**Backup:** SD cards can fail without warning, so copy a backup to another device regularly. This crontab entry on the Pi does it every night and keeps one backup per weekday. It needs an SSH key that the other device accepts, and the user must be allowed to use Docker:
+
+```crontab
+15 3 * * * cd "$HOME/pantry-app" && sh scripts/backup.sh "$HOME/pantry-app.dump" && scp -q "$HOME/pantry-app.dump" <user>@<other-device>:pantry-app-$(date +\%u).dump
+```
+
+Check now and then that new files arrive. Keep a copy of the configuration from steps 1 to 3 on the other device too. If the volume `caddy-data` is lost, Caddy creates a new local CA and every phone needs the new certificate.
+
+**No access from the internet:** the application must be reachable only in the home network. Do not forward ports to the Pi, do not share it through a tunnel, and keep the router's firewall on for IPv6. For access on the go, use a VPN into the home network.
 
 ## How the environment is protected
 
