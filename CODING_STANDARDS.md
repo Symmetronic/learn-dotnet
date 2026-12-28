@@ -14,7 +14,7 @@ They contain only what needs judgment. Every rule that is always true is checked
 
 ## Code design
 
-- **Deep modules.** One module per domain, hiding a lot of logic behind a small interface that covers every caller's needs. Everything behind it, including its data, is private.
+- **Deep modules.** One module per domain, hiding a lot of logic behind a small interface that covers every caller's needs. Everything behind it, including its data, is private. A module publishes as little as possible: its registration and, if other modules need it, an interface with its result types. Entities and implementations stay internal.
 - **One slice per use case.** Keep what changes together in one place, and name it after the use case.
 - **Business rules in the domain model.** They live with the data they protect, not in the code that handles requests, storage or display.
 - **Expected errors are return values.** The type system then forces callers to handle them. Exceptions are for bugs and failures nobody can handle on the spot.
