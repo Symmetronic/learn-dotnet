@@ -40,6 +40,15 @@
           "Database": "[1.0.0, )"
         }
       },
+      "households": {
+        "type": "Project"
+      },
+      "pantry": {
+        "type": "Project"
+      },
+      "shopping": {
+        "type": "Project"
+      },
       "Npgsql": {
         "type": "CentralTransitive",
         "requested": "[11.0.0, 11.0.0]",
