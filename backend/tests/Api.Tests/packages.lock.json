@@ -370,8 +370,20 @@
         "dependencies": {
           "Database": "[1.0.0, )",
           "Health": "[1.0.0, )",
-          "Microsoft.AspNetCore.OpenApi": "[11.0.1, 11.0.1]"
+          "Households": "[1.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[11.0.1, 11.0.1]",
+          "Pantry": "[1.0.0, )",
+          "Shopping": "[1.0.0, )"
         }
+      },
+      "households": {
+        "type": "Project"
+      },
+      "pantry": {
+        "type": "Project"
+      },
+      "shopping": {
+        "type": "Project"
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "CentralTransitive",

@@ -4,6 +4,15 @@ const SERVICE_UNAVAILABLE = 503;
 
 const BAD_GATEWAY = 502;
 
+test("start page shows the name of the application", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page).toHaveTitle("Pantry App");
+  await expect(
+    page.getByRole("heading", { name: "Pantry App", level: 1 }),
+  ).toBeVisible();
+});
+
 test("start page shows that the system is healthy, without browser errors", async ({
   page,
 }) => {
