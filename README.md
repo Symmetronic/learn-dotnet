@@ -1,8 +1,8 @@
-# dotnet-template
+# learn-dotnet
 
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
 
-A GitHub template for fullstack applications with .NET and React, built with AI agents. It pursues three equal goals:
+A project for learning fullstack development with .NET and React, built with AI agents. It was created from a template that pursues three equal goals:
 
 - **Security.** Agents work autonomously, so the environment, not the agent, limits what can go wrong.
 - **Verifiable quality.** Every change, human or AI-generated, is checked by machines. Fast automated review enables fast development.
@@ -46,22 +46,7 @@ Run everything inside the Dev Container. Outside it, `npm` fails on purpose.
 
 If NuGet or npm stops being reachable, their IP addresses have probably changed. `sudo /usr/local/bin/init-firewall.sh` updates the firewall.
 
-## After creating a repository from this template
-
-This template is a starting point. Adjust tools, rules and settings to your project's needs; the checklist covers only what every project must change.
-
-- [ ] `package.json`, `frontend/package.json`, `tests/package.json`: set `author` and `version`, and `name` in the root file. Run `npm install` to update the lock file.
-- [ ] `LICENSE`: must match `license` and `author`; a test checks this.
-- [ ] `README.md`: update title and description, remove what does not apply.
-- [ ] `frontend/index.html`: set the `title`, and `lang` if the interface is not English. Replace `frontend/public/favicon.svg`.
-- [ ] `compose.production.yaml`: set `name`. If the subnet `172.31.250.0/28` is already in use on the server, change it together with `ip_range`, the frontend's address and `ReverseProxy__Address`.
-- [ ] `.devcontainer/scripts/init-firewall.sh`: add hosts the app needs to `ALLOWLISTED_HOSTS`.
-- [ ] `allowed-licenses.json`: extend `licenses` and `packageExceptions` only after legal review.
-- [ ] GitHub: apply the settings below. A repository created from a template does not inherit them.
-
 ## GitHub settings
-
-**General:** mark this repository as **Template repository**. Repositories created from it leave this off.
 
 **General → Pull Requests:** allow only squash merging with **Pull request title and description** as the default commit message, allow auto-merge, automatically delete head branches.
 

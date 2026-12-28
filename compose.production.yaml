@@ -1,4 +1,4 @@
-name: application
+name: learn-dotnet
 
 services:
   frontend:
