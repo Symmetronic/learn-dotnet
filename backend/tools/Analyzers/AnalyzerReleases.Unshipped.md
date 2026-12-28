@@ -16,3 +16,4 @@ STD0011 | CodingStandards | Error | ModuleMethodsAnalyzer
 STD0012 | CodingStandards | Error | RequestAnalyzer
 STD0013 | CodingStandards | Error | AdapterInterfaceAnalyzer
 STD0014 | CodingStandards | Error | AdapterInterfaceAnalyzer
+STD0015 | CodingStandards | Error | ModuleInterfaceAnalyzer

@@ -24,7 +24,7 @@ This application manages the pantry and the shopping of households. Their member
 
 **npm:** `frontend/` and `tests/` are workspaces with a shared lock file, `.npmrc` and `node_modules/` in the root. The root also contains the tools and the basic ESLint and TypeScript configuration for all TypeScript code, including `scripts/`. Install a package for one workspace with `npm install <package> --workspace=frontend`.
 
-**Backend:** each domain is a module, a project of its own under `backend/src/`. Its only public class `<Module>Module` offers `Add<Module>(...)` and `Map<Module>(...)`. Each adapter for a tool library is a project under `backend/src/Adapters/`. It exposes only the type `<Adapter>` that modules use and `<Adapter>Adapter` with `Add<Adapter>(...)`, hides its packages and references no module. `Host` combines adapters and modules.
+**Backend:** each domain is a module, a project of its own under `backend/src/`. Its public class `<Module>Module` offers `Add<Module>(...)` and `Map<Module>(...)`. If other modules need it, it also publishes an interface with its result types, which they use through dependency injection. Entities and implementations stay internal, and so does every `DbContext`. Each adapter for a tool library is a project under `backend/src/Adapters/`. It exposes only the type `<Adapter>` that modules use and `<Adapter>Adapter` with `Add<Adapter>(...)`, hides its packages and references no module. `Host` combines adapters and modules.
 
 **Frontend:** `src/app/` combines features, `src/features/<feature>/` contains one domain each, and all other directories contain shared code. Imports go only from app to features to shared code, never between features.
 
