@@ -29,7 +29,7 @@
     <CompilerVisibleProperty Include="IsModule" />
   </ItemGroup>
   <ItemGroup>
-    <GlobalPackageReference Include="Meziantou.Analyzer" Version="[3.0.359]" />
+    <GlobalPackageReference Include="Meziantou.Analyzer" Version="[3.0.362]" />
   </ItemGroup>
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
