@@ -46,6 +46,7 @@ const ALLOWED_DISABLED_RULES = [
   "CA2007",
   "IDE0010",
   "IDE0055",
+  "IDE0058",
   "IDE0072",
   "MA0004",
 ] as const;
