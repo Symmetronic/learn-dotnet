@@ -7,6 +7,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
+        builder.ToTable("products");
+
         builder.Property(product => product.Id).ValueGeneratedNever();
 
         builder.Property(product => product.Name).HasMaxLength(Product.NameMaxLength);

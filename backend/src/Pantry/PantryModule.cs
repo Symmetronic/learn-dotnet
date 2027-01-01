@@ -18,12 +18,14 @@ public static class PantryModule
             .AddValidation()
             .AddDbContext<PantryDbContext>(
                 (provider, options) =>
-                    options.UseNpgsql(
-                        provider
-                            .GetRequiredService<IConfiguration>()
-                            .GetConnectionString("Database"),
-                        postgres => postgres.MigrationsHistoryTable("migrations", "pantry")
-                    )
+                    options
+                        .UseNpgsql(
+                            provider
+                                .GetRequiredService<IConfiguration>()
+                                .GetConnectionString("Database"),
+                            postgres => postgres.MigrationsHistoryTable("migrations", "pantry")
+                        )
+                        .UseSnakeCaseNamingConvention()
             )
             .AddScoped<DbContext>(provider => provider.GetRequiredService<PantryDbContext>());
     }
