@@ -34,7 +34,7 @@ app.RejectCrossOriginWrites();
 
 if (app.Environment.IsDevelopment())
 {
-    _ = app.MapOpenApi();
+    app.MapOpenApi();
 }
 
 app.MapHealth();
