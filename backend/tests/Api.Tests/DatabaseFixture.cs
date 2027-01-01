@@ -44,6 +44,6 @@ internal sealed class DatabaseFixture : IAsyncLifetime
     {
         await using var server = NpgsqlDataSource.Create(_serverConnectionString);
         await using var command = server.CreateCommand(sql);
-        _ = await command.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync();
     }
 }

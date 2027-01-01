@@ -14,7 +14,7 @@ public sealed class Database : IAsyncDisposable
         try
         {
             await using var command = _dataSource.CreateCommand("SELECT 1");
-            _ = await command.ExecuteScalarAsync(cancellationToken);
+            await command.ExecuteScalarAsync(cancellationToken);
             return true;
         }
         catch (Exception exception)
