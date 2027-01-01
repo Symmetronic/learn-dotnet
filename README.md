@@ -103,7 +103,7 @@ sh scripts/restore.sh backup.dump
 
 Restoring replaces the current data and stops the backend meanwhile. Store backups on another machine and practice restoring them. They contain only the database, not `.env` or the volumes `caddy-data` (certificates and local CA) and `data-protection-keys` (keys that protect e.g. login cookies).
 
-**Migrations:** the project contains no EF Core packages, because nothing uses them yet. Once the project has a database schema, add them to `backend/Directory.Packages.props` and `dotnet-ef` to `backend/.config/dotnet-tools.json`. Then add a service to `compose.production.yaml` that applies the migrations once and exits. It waits for `postgres`, and `backend` waits for it with `condition: service_completed_successfully`. The application itself never changes the schema.
+**Migrations:** each module keeps its own internal `DbContext` with its migrations. `Host` is the startup project for `dotnet-ef`, e.g. `dotnet ef migrations add <Name> --project src/Pantry --startup-project src/Host` in `backend/`. Besides its own type, a module registers its context as `DbContext`, because `DatabaseFixture` in `Api.Tests` resolves all of them with `GetServices<DbContext>()` and migrates each test database without touching the internals of modules. With the first migration, add a service to `compose.production.yaml` that applies the migrations once and exits. It waits for `postgres`, and `backend` waits for it with `condition: service_completed_successfully`. The application itself never changes the schema.
 
 ### Raspberry Pi
 

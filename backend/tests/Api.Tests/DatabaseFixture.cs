@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace Api.Tests;
@@ -18,10 +20,25 @@ internal sealed class DatabaseFixture : IAsyncLifetime
             Database = _name,
         }.ConnectionString;
 
-    public async ValueTask InitializeAsync() => await ExecuteOnServer($"CREATE DATABASE {_name}");
+    public async ValueTask InitializeAsync()
+    {
+        await ExecuteOnServer($"CREATE DATABASE {_name}");
+        await Migrate();
+    }
 
     public async ValueTask DisposeAsync() =>
         await ExecuteOnServer($"DROP DATABASE {_name} WITH (FORCE)");
+
+    private async Task Migrate()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var factory = new ApiFactory(ConnectionString);
+        await using var scope = factory.Services.CreateAsyncScope();
+        foreach (var context in scope.ServiceProvider.GetServices<DbContext>())
+        {
+            await context.Database.MigrateAsync(cancellationToken);
+        }
+    }
 
     private async Task ExecuteOnServer(string sql)
     {
