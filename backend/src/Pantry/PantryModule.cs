@@ -7,7 +7,7 @@ public static class PantryModule
 {
     public static IServiceCollection AddPantry(this IServiceCollection services)
     {
-        _ = services
+        services
             .AddOptions<PantryOptions>()
             .BindConfiguration(nameof(Pantry))
             .ValidateDataAnnotations()
