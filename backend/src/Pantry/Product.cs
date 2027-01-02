@@ -1,14 +1,14 @@
+using Households;
+
 namespace Pantry;
 
-internal sealed class Product(string name, Guid householdId)
+internal sealed class Product(ProductName name, HouseholdId householdId)
 {
-    public const int NameMaxLength = 100;
+    public ProductId Id { get; } = new(Guid.CreateVersion7());
 
-    public Guid Id { get; } = Guid.CreateVersion7();
+    public ProductName Name { get; } = name;
 
-    public string Name { get; } = name;
-
-    public Guid HouseholdId { get; } = householdId;
+    public HouseholdId HouseholdId { get; } = householdId;
 
     private readonly List<Batch> _batches = [];
 
@@ -16,22 +16,22 @@ internal sealed class Product(string name, Guid householdId)
 
     private int TotalAmount() => _batches.Sum(batch => batch.Amount);
 
-    public void AddBatch(int amount)
+    public void AddBatch(Quantity quantity)
     {
-        var batch = new Batch(amount);
+        var batch = new Batch(quantity.Value);
         _batches.Add(batch);
     }
 
-    public WithdrawalResult Withdraw(int quantity)
+    public WithdrawalResult Withdraw(Quantity quantity)
     {
         var available = TotalAmount();
 
-        if (available < quantity)
+        if (available < quantity.Value)
         {
             return new NotEnoughStock(available);
         }
 
-        var remainingQuantity = quantity;
+        var remainingQuantity = quantity.Value;
 
         foreach (var batch in _batches)
         {

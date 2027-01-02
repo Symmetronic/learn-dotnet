@@ -2,7 +2,7 @@ namespace Pantry;
 
 internal sealed class Batch(int amount)
 {
-    public Guid Id { get; } = Guid.CreateVersion7();
+    public BatchId Id { get; } = new(Guid.CreateVersion7());
 
     public int Amount { get; private set; } = amount;
 
