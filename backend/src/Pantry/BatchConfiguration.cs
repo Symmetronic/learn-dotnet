@@ -9,7 +9,10 @@ internal sealed class BatchConfiguration : IEntityTypeConfiguration<Batch>
     {
         builder.ToTable("batches");
 
-        builder.Property(batch => batch.Id).ValueGeneratedNever();
+        builder
+            .Property(batch => batch.Id)
+            .HasConversion(id => id.Value, value => new BatchId(value))
+            .ValueGeneratedNever();
 
         builder.Property<uint>("Version").IsRowVersion();
     }

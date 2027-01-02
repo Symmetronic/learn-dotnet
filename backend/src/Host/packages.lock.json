@@ -212,6 +212,7 @@
         "type": "Project",
         "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, 11.0.0]",
+          "Households": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, 11.0.0]"
         }
       },

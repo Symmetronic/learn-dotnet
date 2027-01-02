@@ -1,3 +1,4 @@
+using Households;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -9,9 +10,19 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     {
         builder.ToTable("products");
 
-        builder.Property(product => product.Id).ValueGeneratedNever();
+        builder
+            .Property(product => product.Id)
+            .HasConversion(id => id.Value, value => new ProductId(value))
+            .ValueGeneratedNever();
 
-        builder.Property(product => product.Name).HasMaxLength(Product.NameMaxLength);
+        builder
+            .Property(product => product.Name)
+            .HasConversion(name => name.Value, value => new ProductName(value))
+            .HasMaxLength(ProductName.MaxLength);
+
+        builder
+            .Property(product => product.HouseholdId)
+            .HasConversion(id => id.Value, value => new HouseholdId(value));
 
         builder.HasIndex(product => product.HouseholdId);
 
